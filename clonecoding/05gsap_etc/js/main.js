@@ -237,107 +237,145 @@ document.addEventListener("DOMContentLoaded", (event) => {
     });
   }
 
-//카드제목의 strong 영역을 하나식 처리
-document.querySelectorAll('.feature_card h3 strong').forEach((titEl) => {
-  const lines = titEl.querySelectorAll('.title_line');
-  lines.forEach((line) => {
-    const words = line.textContent.trim().split(/\s+/);
-    line.innerHTML = words.map((word) => `<span class="word">${word}</span>`).join(' ')
+  //카드제목의 strong 영역을 하나식 처리
+  document.querySelectorAll('.feature_card h3 strong').forEach((titEl) => {
+    const lines = titEl.querySelectorAll('.title_line');
+    lines.forEach((line) => {
+      const words = line.textContent.trim().split(/\s+/);
+      line.innerHTML = words.map((word) => `<span class="word">${word}</span>`).join(' ')
+    });
+  })
+  //설명 문장도 motion_word 단어 span으로 나눔
+  splitWords('.mtauto p.motion_phrase', 'motion_word')
+
+  //카드 큰 제목은 단어가 하나씩 차례로 등장
+  gsap.from('.feature_card .word', {
+    y: 22,
+    opacity: 0,
+    ease: 'power2.out',
+    stagger: 0.08,
+    duration: 0.8,
+    ScrollTrigger: {
+      trigger: '.feature_list',
+      start: 'top 55%',
+      // -onEnter, onLeave, onEnterBack, and onLeaveBack
+      // 내려갈때 재생, 위로 벗어나면 다시 되감기. 
+      toggleActions: "play reverse play reverse",
+    },
+
   });
-})
-//설명 문장도 motion_word 단어 span으로 나눔
-splitWords('.mtauto p.motion_phrase', 'motion_word')
+  //카드 설명 문장도 단어 다누이로 살짝 늦게 따라오게 만든다.
+  gsap.from('.feature_card .motion_word', {
+    y: 18,
+    opacity: 0,
+    ease: 'power2.out',
+    stagger: 0.035,
+    duration: 0.7,
+    ScrollTrigger: {
+      trigger: '.feature_list',
+      start: 'top 55%',
+      // -onEnter, onLeave, onEnterBack, and onLeaveBack
+      // 내려갈때 재생, 위로 벗어나면 다시 되감기. 
+      toggleActions: "play reverse play reverse",
+    },
 
-//카드 큰 제목은 단어가 하나씩 차례로 등장
-gsap.from('.feature_card .word', {
-  y: 22,
-  opacity: 0,
-  ease: 'power2.out',
-  stagger: 0.08,
-  duration: 0.8,
-  ScrollTrigger: {
-    trigger: '.feature_list',
-    start: 'top 55%',
-    // -onEnter, onLeave, onEnterBack, and onLeaveBack
-    // 내려갈때 재생, 위로 벗어나면 다시 되감기. 
-    toggleActions: "play reverse play reverse",
-  },
+  });
 
-});
-//카드 설명 문장도 단어 다누이로 살짝 늦게 따라오게 만든다.
-gsap.from('.feature_card .motion_word', {
-  y: 18,
-  opacity: 0,
-  ease: 'power2.out',
-  stagger: 0.035,
-  duration: 0.7,
-  ScrollTrigger: {
-    trigger: '.feature_list',
-    start: 'top 55%',
-    // -onEnter, onLeave, onEnterBack, and onLeaveBack
-    // 내려갈때 재생, 위로 벗어나면 다시 되감기. 
-    toggleActions: "play reverse play reverse",
-  },
-
-});
-
-//카드 위에 마우스를 올리면 빛이 따라다니는 것처럼 보이는 레이어를 만든다.
-document.querySelectorAll('.feature_card').forEach((card) => {
-  const glass = document.createElement('div');
-  glass.className = 'glass_reflect';
-  card.appendChild(glass);
-  //카드 위에서 마우스가 움직일때마다 빛 위치를 바꾼다.
-  card.addEventListener('mousemove', (e) => {
-    //카드의 화면 위치와 크기를 가져온다.
-    const rect = card.getBoundingClientRect();
-    //마우스 x좌표 y좌표를 카드 안쪽 기준으로 바꾼다.
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    // 마우스 위치를 중심으로 노란 빛이 퍼지는 배경을 만든다.
-    glass.style.background = `
+  //카드 위에 마우스를 올리면 빛이 따라다니는 것처럼 보이는 레이어를 만든다.
+  document.querySelectorAll('.feature_card').forEach((card) => {
+    const glass = document.createElement('div');
+    glass.className = 'glass_reflect';
+    card.appendChild(glass);
+    //카드 위에서 마우스가 움직일때마다 빛 위치를 바꾼다.
+    card.addEventListener('mousemove', (e) => {
+      //카드의 화면 위치와 크기를 가져온다.
+      const rect = card.getBoundingClientRect();
+      //마우스 x좌표 y좌표를 카드 안쪽 기준으로 바꾼다.
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      // 마우스 위치를 중심으로 노란 빛이 퍼지는 배경을 만든다.
+      glass.style.background = `
       radial-gradient(
         circle at ${x}px ${y}px,
         rgba(240,222,68, 0.2),
         rgba(196,196,68, 0) 30%
       )
     `;
-  });
-  card.addEventListener('mouseleave', () => {
-    glass.style.background = 'transparent';
-  })
-});
-
-//카드안쪽 레이어를 마우스 위치에 맞춰 살짝 기울인다.
-//rotateX rotateY만 바꾸기
-document.querySelectorAll('.tit_card').forEach((card) => {
-  const layer = card.querySelector('.tit_layer');
-  //레이어가 없으면 이카드는 건너뛴다.
-  if (!layer) return;
-
-  //카드 위에서 마우스를 움직일때 기울기 값을 계산
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    //카드 안에서 마우스가 가로로 몇퍼센트 위치인지 계산
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    //위아래 위치를 rotateX, Y 각도로 바꾼다.
-    const rx = (px - 0.5) * 15;
-    const ry = (py - 0.5) * -22;
-
-    //계산한 각도를 안쪽 레이어 transform에 적용
-    layer.style.transform = `translateZ(0) rotateX(${rx}deg) rotateY(${ry}deg)`;
-
+    });
     card.addEventListener('mouseleave', () => {
-      layer.style.transform = `translateZ(0) rotateX(0deg) rotateY(0deg)`;
+      glass.style.background = 'transparent';
+    })
+  });
+
+  //카드안쪽 레이어를 마우스 위치에 맞춰 살짝 기울인다.
+  //rotateX rotateY만 바꾸기
+  document.querySelectorAll('.tit_card').forEach((card) => {
+    const layer = card.querySelector('.tit_layer');
+    //레이어가 없으면 이카드는 건너뛴다.
+    if (!layer) return;
+
+    //카드 위에서 마우스를 움직일때 기울기 값을 계산
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      //카드 안에서 마우스가 가로로 몇퍼센트 위치인지 계산
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      //위아래 위치를 rotateX, Y 각도로 바꾼다.
+      const rx = (px - 0.5) * 15;
+      const ry = (py - 0.5) * -22;
+
+      //계산한 각도를 안쪽 레이어 transform에 적용
+      layer.style.transform = `translateZ(0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+      card.addEventListener('mouseleave', () => {
+        layer.style.transform = `translateZ(0) rotateX(0deg) rotateY(0deg)`;
+      });
     });
   });
-});
+
+  const stickyBox = document.querySelector('.sticky_box'); /* stickyBox 에 .sticky_box 지정 */
+  const processCards = gsap.utils.toArray('.info_section .projects_all .card');
+
+  processCards.forEach((card, index) => {
+    //카드 순서에 맞는 이미지 경로를 만든다.
+    const imgUrl = `asset/info${index + 1}.png`;
+
+    //카드가 화면 중앙에 들어오는 순간 감지
+    ScrollTrigger.create({
+      trigger: card,
+      start: 'top center',
+      end: 'bottom center',
+      onEnter: () => changeBg(imgUrl),
+      onEnterBack: () => changeBg(imgUrl),
+    });
+  });
+
+//sticky 박스의 이미지를 바로 바꾸면 딱딱해서 살짝 줄였다가 다시 키우며 교체
+
+  function changeBg(imgUrl) {
+    if (!stickyBox) return;
+
+    gsap.to(stickyBox, {
+      opacity: 0.72,
+      scale: 0.88,
+      duration: 0.2,
+      onComplete: () => {
+        stickyBox.style.backgroundImage = `url(${imgUrl})`;
+        gsap.to(stickyBox, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.45,
+        })
+      }
+    })
+  }
 
 
 
 
 
-
+//처음 화면에들어오기 전 기본 sticky 이미지를 1번으로 세팅
+changeBg(`asset/info1.png`)
 
 
 
