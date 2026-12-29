@@ -1,0 +1,11 @@
+git init
+git add . 
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/chltmddlf111-del/kbrand.git
+git push -u origin main
+
+
+
+git config --global user.name "chltmddlf111-del"
+git config --global user.email "chltmddlf111@gmail.com"
