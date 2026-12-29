@@ -9,5 +9,3 @@ git push -u origin main
 
 git config --global user.name "chltmddlf111-del"
 git config --global user.email "chltmddlf111@gmail.com"
-
-asdasda
